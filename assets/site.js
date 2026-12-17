@@ -1,0 +1,107 @@
+// Behaviour for the generated map-shot site: appearance + angle switchers, sidebar search, "show maps not shot yet".
+// Plain script, no dependencies, relative paths only, so it works from a local file and on GitHub Pages.
+(function () {
+  // Theme toggle (dark mode default, persisted in localStorage).
+  var themeBtn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+  applyTheme(document.documentElement.dataset.theme || 'dark');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('mapshots_theme', next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+
+  var appButtons = document.querySelectorAll('[data-app-btn]');
+  var angleButtons = document.querySelectorAll('[data-angle-btn]');
+  var images = document.querySelectorAll('[data-app-img]');
+
+  var curApp = appButtons.length ? appButtons[0].getAttribute('data-app-btn') : (images.length ? images[0].getAttribute('data-app-img') : '');
+  var curAngle = angleButtons.length ? angleButtons[0].getAttribute('data-angle-btn') : (images.length ? images[0].getAttribute('data-angle-img') : 'main');
+
+  function hasImage(app, angle) {
+    for (var i = 0; i < images.length; i++) {
+      if (images[i].getAttribute('data-app-img') === app && images[i].getAttribute('data-angle-img') === angle) return true;
+    }
+    return false;
+  }
+
+  function updateView() {
+    if (!images.length) return;
+    if (!hasImage(curApp, curAngle)) {
+      for (var i = 0; i < images.length; i++) {
+        if (images[i].getAttribute('data-app-img') === curApp) {
+          curAngle = images[i].getAttribute('data-angle-img');
+          break;
+        }
+      }
+    }
+    for (var j = 0; j < images.length; j++) {
+      var img = images[j];
+      img.hidden = !(img.getAttribute('data-app-img') === curApp && img.getAttribute('data-angle-img') === curAngle);
+    }
+    for (var a = 0; a < appButtons.length; a++) {
+      var onA = appButtons[a].getAttribute('data-app-btn') === curApp;
+      appButtons[a].classList.toggle('on', onA);
+      appButtons[a].setAttribute('aria-pressed', onA ? 'true' : 'false');
+    }
+    for (var g = 0; g < angleButtons.length; g++) {
+      var ang = angleButtons[g].getAttribute('data-angle-btn');
+      var avail = hasImage(curApp, ang);
+      angleButtons[g].hidden = !avail;
+      var onG = avail && ang === curAngle;
+      angleButtons[g].classList.toggle('on', onG);
+      angleButtons[g].setAttribute('aria-pressed', onG ? 'true' : 'false');
+    }
+  }
+
+  for (var k = 0; k < appButtons.length; k++) {
+    appButtons[k].addEventListener('click', function (e) {
+      curApp = e.currentTarget.getAttribute('data-app-btn');
+      updateView();
+    });
+  }
+  for (var m = 0; m < angleButtons.length; m++) {
+    angleButtons[m].addEventListener('click', function (e) {
+      curAngle = e.currentTarget.getAttribute('data-angle-btn');
+      updateView();
+    });
+  }
+  updateView();
+
+  // Sidebar: "show maps not shot yet".
+  var toggle = document.getElementById('showTodo');
+  if (toggle) toggle.addEventListener('change', function () { document.body.classList.toggle('show-todo', toggle.checked); });
+
+  // Sidebar search: keeps matching maps plus their parents, opens their folders, hides empty folders.
+  var q = document.getElementById('q');
+  var nav = document.querySelector('nav.tree-nav');
+  if (!q || !nav) return;
+  var items = nav.querySelectorAll('li[data-name]');
+  var folders = nav.querySelectorAll('details');
+  q.addEventListener('input', function () {
+    var t = q.value.trim().toLowerCase();
+    for (var i = 0; i < items.length; i++) items[i].hidden = false;
+    for (var f = 0; f < folders.length; f++) folders[f].hidden = false;
+    if (!t) return;
+    for (var a = 0; a < items.length; a++) items[a].hidden = true;
+    for (var b = 0; b < items.length; b++) {
+      var li = items[b];
+      if (li.getAttribute('data-name').indexOf(t) === -1) continue;
+      var node = li;
+      while (node && node.tagName === 'LI') {
+        node.hidden = false;
+        var folder = node.parentElement && node.parentElement.closest('details');
+        if (folder) folder.open = true;
+        node = node.parentElement && node.parentElement.closest('li');
+      }
+    }
+    for (var c = folders.length - 1; c >= 0; c--) {
+      folders[c].hidden = !folders[c].querySelector('li[data-name]:not([hidden])');
+    }
+  });
+})();
