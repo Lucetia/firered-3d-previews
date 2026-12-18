@@ -16,6 +16,9 @@ a:hover { text-decoration: underline; }
 .theme-btn:hover { border-color: var(--acc); }
 .side input[type=search] { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--input); color: var(--text); }
 .side .toggle { display: block; margin: 8px 4px 10px; color: var(--dim); font-size: 13px; }
+.nav-actions { display: flex; gap: 6px; margin: 0 4px 10px; }
+.nav-actions button { flex: 1; font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--btn-border); background: var(--btn); color: var(--text); cursor: pointer; }
+.nav-actions button:hover { border-color: var(--acc); }
 .tree-nav ul { list-style: none; margin: 0; padding: 0 0 0 14px; }
 .tree-nav > details > ul, .tree-nav > details > details { margin-left: 0; }
 .tree-nav li { margin: 2px 0; }

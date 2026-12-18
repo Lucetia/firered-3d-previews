@@ -77,12 +77,81 @@
   var toggle = document.getElementById('showTodo');
   if (toggle) toggle.addEventListener('change', function () { document.body.classList.toggle('show-todo', toggle.checked); });
 
+  // Sidebar: persist collapsed/expanded folders + Collapse All / Expand All buttons.
+  var nav = document.querySelector('nav.tree-nav');
+  var folders = nav ? nav.querySelectorAll('details') : [];
+  function folderKey(d) {
+    var parts = [];
+    var cur = d;
+    while (cur && cur.tagName === 'DETAILS') {
+      var sum = cur.querySelector(':scope > summary');
+      parts.unshift(sum ? sum.textContent.trim().replace(/\s+\d+$/, '') : '');
+      cur = cur.parentElement && cur.parentElement.closest('details');
+    }
+    return parts.join('>');
+  }
+  function saveClosed() {
+    var closed = [];
+    for (var i = 0; i < folders.length; i++) {
+      if (!folders[i].open) closed.push(folderKey(folders[i]));
+    }
+    try { sessionStorage.setItem('mapshots_nav_closed', JSON.stringify(closed)); } catch (e) {}
+  }
+  if (nav && folders.length) {
+    try {
+      var rawClosed = sessionStorage.getItem('mapshots_nav_closed');
+      if (rawClosed) {
+        var closedSet = new Set(JSON.parse(rawClosed));
+        for (var fi = 0; fi < folders.length; fi++) {
+          if (closedSet.has(folderKey(folders[fi]))) folders[fi].open = false;
+        }
+      }
+    } catch (e) {}
+    for (var fj = 0; fj < folders.length; fj++) {
+      folders[fj].addEventListener('toggle', saveClosed);
+    }
+    var actions = document.createElement('div');
+    actions.className = 'nav-actions';
+    var btnCol = document.createElement('button');
+    btnCol.type = 'button';
+    btnCol.textContent = 'Collapse all';
+    btnCol.addEventListener('click', function () {
+      for (var i = 0; i < folders.length; i++) folders[i].open = false;
+      saveClosed();
+    });
+    var btnExp = document.createElement('button');
+    btnExp.type = 'button';
+    btnExp.textContent = 'Expand all';
+    btnExp.addEventListener('click', function () {
+      for (var i = 0; i < folders.length; i++) folders[i].open = true;
+      saveClosed();
+    });
+    actions.appendChild(btnCol);
+    actions.appendChild(btnExp);
+    nav.parentNode.insertBefore(actions, nav);
+  }
+
+  // Sidebar: preserve scroll position across page clicks (after restoring folder state), or scroll active link into view.
+  var sideEl = document.querySelector('.side');
+  if (sideEl) {
+    try {
+      var savedScroll = sessionStorage.getItem('mapshots_side_scroll');
+      if (savedScroll !== null) {
+        sideEl.scrollTop = Number(savedScroll) || 0;
+      } else {
+        var curLink = sideEl.querySelector('a[aria-current="page"]');
+        if (curLink && curLink.scrollIntoView) curLink.scrollIntoView({ block: 'center' });
+      }
+      sideEl.addEventListener('scroll', function () {
+        try { sessionStorage.setItem('mapshots_side_scroll', String(sideEl.scrollTop)); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
   // Sidebar search: keeps matching maps plus their parents, opens their folders, hides empty folders.
   var q = document.getElementById('q');
-  var nav = document.querySelector('nav.tree-nav');
   if (!q || !nav) return;
   var items = nav.querySelectorAll('li[data-name]');
-  var folders = nav.querySelectorAll('details');
   q.addEventListener('input', function () {
     var t = q.value.trim().toLowerCase();
     for (var i = 0; i < items.length; i++) items[i].hidden = false;
