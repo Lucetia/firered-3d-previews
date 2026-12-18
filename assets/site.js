@@ -90,25 +90,25 @@
     }
     return parts.join('>');
   }
-  function saveClosed() {
-    var closed = [];
+  function saveOpen() {
+    var opened = [];
     for (var i = 0; i < folders.length; i++) {
-      if (!folders[i].open) closed.push(folderKey(folders[i]));
+      if (folders[i].open) opened.push(folderKey(folders[i]));
     }
-    try { sessionStorage.setItem('mapshots_nav_closed', JSON.stringify(closed)); } catch (e) {}
+    try { sessionStorage.setItem('mapshots_nav_open', JSON.stringify(opened)); } catch (e) {}
   }
   if (nav && folders.length) {
     try {
-      var rawClosed = sessionStorage.getItem('mapshots_nav_closed');
-      if (rawClosed) {
-        var closedSet = new Set(JSON.parse(rawClosed));
+      var rawOpen = sessionStorage.getItem('mapshots_nav_open');
+      if (rawOpen) {
+        var openSet = new Set(JSON.parse(rawOpen));
         for (var fi = 0; fi < folders.length; fi++) {
-          if (closedSet.has(folderKey(folders[fi]))) folders[fi].open = false;
+          folders[fi].open = openSet.has(folderKey(folders[fi]));
         }
       }
     } catch (e) {}
     for (var fj = 0; fj < folders.length; fj++) {
-      folders[fj].addEventListener('toggle', saveClosed);
+      folders[fj].addEventListener('toggle', saveOpen);
     }
     var actions = document.createElement('div');
     actions.className = 'nav-actions';
@@ -117,14 +117,14 @@
     btnCol.textContent = 'Collapse all';
     btnCol.addEventListener('click', function () {
       for (var i = 0; i < folders.length; i++) folders[i].open = false;
-      saveClosed();
+      saveOpen();
     });
     var btnExp = document.createElement('button');
     btnExp.type = 'button';
     btnExp.textContent = 'Expand all';
     btnExp.addEventListener('click', function () {
       for (var i = 0; i < folders.length; i++) folders[i].open = true;
-      saveClosed();
+      saveOpen();
     });
     actions.appendChild(btnCol);
     actions.appendChild(btnExp);

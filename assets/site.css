@@ -20,6 +20,8 @@ a:hover { text-decoration: underline; }
 .nav-actions button { flex: 1; font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--btn-border); background: var(--btn); color: var(--text); cursor: pointer; }
 .nav-actions button:hover { border-color: var(--acc); }
 .tree-nav ul { list-style: none; margin: 0; padding: 0 0 0 14px; }
+.tree-nav ul.nav-top { padding: 0; margin-bottom: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.tree-nav ul.nav-top a { font-weight: 600; display: block; padding: 4px 6px; }
 .tree-nav > details > ul, .tree-nav > details > details { margin-left: 0; }
 .tree-nav li { margin: 2px 0; }
 .tree-nav details { margin: 2px 0; }
@@ -59,6 +61,19 @@ h2 .count { color: var(--dim); font-weight: 400; font-size: 14px; }
 
 .pn { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; font-size: 14px; }
 .pn a { max-width: 45%; }
+
+/* Changelog */
+.changelog { margin: 18px 0 26px; }
+.cl-entry { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+.cl-entry summary { cursor: pointer; font-weight: 600; }
+.cl-group { margin-top: 10px; }
+.cl-group strong { display: block; font-size: 13px; color: var(--dim); margin-bottom: 6px; }
+.cl-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; }
+@media (max-width: 900px) { .cl-list { grid-template-columns: 1fr; } }
+.cl-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; padding: 4px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.cl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-pills { display: inline-flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--btn-border); background: var(--btn); color: var(--dim); }
 
 /* Home page cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
