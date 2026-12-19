@@ -1,6 +1,21 @@
 // Behaviour for the generated map-shot site: appearance + angle switchers, sidebar search, "show maps not shot yet".
 // Plain script, no dependencies, relative paths only, so it works from a local file and on GitHub Pages.
 (function () {
+  // Inject shared sidebar from assets/nav.js so adding/updating one map doesn't touch every other map's HTML.
+  var sideMount = document.querySelector('aside.side[data-root]');
+  if (sideMount && window.__SIDEBAR_HTML && !sideMount.children.length) {
+    var root = sideMount.getAttribute('data-root') || '';
+    var cur = sideMount.getAttribute('data-current') || '';
+    sideMount.innerHTML = window.__SIDEBAR_HTML.split('{ROOT}').join(root);
+    if (cur) {
+      var selector = cur === '__changelog__' || cur === '__shots__'
+        ? 'a[data-page="' + cur + '"]'
+        : 'a[href$="maps/' + cur + '.html"]';
+      var active = sideMount.querySelector(selector);
+      if (active) active.setAttribute('aria-current', 'page');
+    }
+  }
+
   // Theme toggle (dark mode default, persisted in localStorage).
   var themeBtn = document.getElementById('themeBtn');
   function applyTheme(t) {
