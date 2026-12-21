@@ -82,3 +82,19 @@ h2 .count { color: var(--dim); font-weight: 400; font-size: 14px; }
 .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #1b1f27; display: block; }
 .card .t { font-weight: 600; padding: 8px 10px 0; }
 .card .s { color: var(--dim); font-size: 12px; padding: 0 10px 9px; }
+
+/* Progress tables */
+h3 { font-size: 15px; margin: 18px 0 8px; color: var(--dim); }
+.tbl-wrap { overflow-x: auto; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.prog-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.prog-tbl th, .prog-tbl td { padding: 7px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.prog-tbl tr:last-child td { border-bottom: 0; }
+.prog-tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); background: var(--side); }
+.prog-tbl th.num, .prog-tbl td.num { text-align: right; white-space: nowrap; }
+.prog-tbl code { font-family: Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+.pct-wrap { display: inline-flex; align-items: center; gap: 7px; }
+.pct-bar { width: 52px; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; display: inline-block; }
+.pct-bar span { display: block; height: 100%; background: var(--acc); }
+.st { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+.st-ok { background: rgba(46,160,96,.22); color: #6fcf97; }
+.st-pend { background: rgba(140,150,170,.16); color: var(--dim); }

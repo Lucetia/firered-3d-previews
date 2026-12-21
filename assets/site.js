@@ -8,7 +8,7 @@
     var cur = sideMount.getAttribute('data-current') || '';
     sideMount.innerHTML = window.__SIDEBAR_HTML.split('{ROOT}').join(root);
     if (cur) {
-      var selector = cur === '__changelog__' || cur === '__shots__'
+      var selector = cur === '__changelog__' || cur === '__shots__' || cur === '__progress__'
         ? 'a[data-page="' + cur + '"]'
         : 'a[href$="maps/' + cur + '.html"]';
       var active = sideMount.querySelector(selector);
