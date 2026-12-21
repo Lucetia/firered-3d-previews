@@ -92,6 +92,34 @@
   var toggle = document.getElementById('showTodo');
   if (toggle) toggle.addEventListener('change', function () { document.body.classList.toggle('show-todo', toggle.checked); });
 
+  // Changelog: persist collapsed/expanded boxes across reloads.
+  var clEntries = document.querySelectorAll('details.cl-entry');
+  if (clEntries.length) {
+    var clKey = function (d) {
+      var s = d.querySelector(':scope > summary');
+      return s ? s.textContent.trim() : '';
+    };
+    var saveCl = function () {
+      var closed = [];
+      for (var i = 0; i < clEntries.length; i++) {
+        if (!clEntries[i].open) closed.push(clKey(clEntries[i]));
+      }
+      try { localStorage.setItem('mapshots_cl_closed', JSON.stringify(closed)); } catch (e) {}
+    };
+    try {
+      var rawCl = localStorage.getItem('mapshots_cl_closed');
+      if (rawCl) {
+        var clClosed = new Set(JSON.parse(rawCl));
+        for (var ci = 0; ci < clEntries.length; ci++) {
+          if (clClosed.has(clKey(clEntries[ci]))) clEntries[ci].open = false;
+        }
+      }
+    } catch (e) {}
+    for (var cj = 0; cj < clEntries.length; cj++) {
+      clEntries[cj].addEventListener('toggle', saveCl);
+    }
+  }
+
   // Sidebar: persist collapsed/expanded folders + Collapse All / Expand All buttons.
   var nav = document.querySelector('nav.tree-nav');
   var folders = nav ? nav.querySelectorAll('details') : [];
